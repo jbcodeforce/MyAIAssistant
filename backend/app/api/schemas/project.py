@@ -5,9 +5,12 @@ from pydantic import BaseModel, Field, ConfigDict
 
 
 class Step(BaseModel):
-    """A step with action and assignee."""
+    """A step with action and assignee, optionally linked to a tracking todo."""
     what: str = Field(..., description="Description of the step/action")
     who: str = Field(..., description="Person responsible for this step")
+    todo_id: Optional[int] = Field(
+        None, description="Optional link to a todo tracking this step"
+    )
 
 
 class ProjectEntity(BaseModel):

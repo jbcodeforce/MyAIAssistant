@@ -2,7 +2,7 @@
 
 An intelligent personal productivity and knowledge management tool that integrates task management with a semantic knowledge base using LLM, GraphRAG.
 
-[Read the documentation online](https://jbcodeforce.github.io/MyAIAssistan).
+[Read the documentation online](https://jbcodeforce.github.io/MyAIAssistant).
 
 ## Core Features
 
@@ -14,6 +14,7 @@ An intelligent personal productivity and knowledge management tool that integrat
 | Asset management | Completed | To list assets that you are developing and need recurring activities | 
 | Task/Note Integration | Planned | Automatic linking of Todos to relevant knowledge artifacts |
 | Meeting notes | completed | manage meeting notes linked to orgs |
+| Set of agents | Under construction | Expose agents to do common work |
 
 ## Quick Start
 
@@ -24,14 +25,17 @@ curl -fsSL https://raw.githubusercontent.com/jbcodeforce/MyAIAssistant/main/inst
 ```
 
 This script:
-- Checks for Docker and offers to install it if missing
+- Checks for Docker or container cli and offers to install them if missing
 - Downloads `docker-compose.yml` and creates a default `config.yaml`
 - Sets up the installation in `~/myaiassistant` (override with `MYAIASSISTANT_DIR`)
 
 After installation:
 ```bash
 cd ~/myaiassistant
+# non mac os > tahoe
 docker compose up -d
+# macos > tahoe
+./start_assistant.sh
 # Web UI: http://localhost:80
 ```
 
@@ -40,7 +44,10 @@ docker compose up -d
 ```sh
 git clone https://github.com/jbcodeforce/MyAIAssistant.git
 cd MyAIAssistant
+# non mac os or macos < tahoe
 docker compose up -d
+# macos >= tahoe
+./start_assistant.sh
 # Web UI: http://localhost:80
 ```
 
@@ -73,7 +80,7 @@ docker compose up -d
 
 ## Documentation
 
-Full documentation available at [https://jeromeboyer.net/myaiassistant](https://jeromeboyer.net/myaiassistant) or in the application itself.
+Full documentation available at [https://jeromeboyer.net/myaiassistant](https://jeromeboyer.net/myaiassistant)
 
 ## Technical Stack
 
@@ -123,4 +130,4 @@ For Pi or a JSON-based client, add the equivalent `mcpServers.myai-todos` entry.
 
 ## License
 
-MIT 
+Apache 

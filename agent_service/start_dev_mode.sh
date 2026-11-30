@@ -47,9 +47,6 @@ cleanup() {
     if [ -n "$AGENT_SERVICE_PID" ]; then
         kill $AGENT_SERVICE_PID 2>/dev/null && echo -e "${GREEN}Agent service stopped${NC}"
     fi
-    if [ -n "$OLLAMA_PID" ]; then
-        kill $OLLAMA_PID 2>/dev/null && echo -e "${GREEN}Ollama stopped${NC}"
-    fi
     exit 0
 }
 
@@ -70,35 +67,19 @@ check_requirements() {
     fi
 }
 
-# Start Ollama if not already running (agent_service needs it for chat and RAG embeddings)
-ensure_ollama() {
-    local url="${OLLAMA_BASE_URL:-http://127.0.0.1:11434}"
-    if curl -s -f "$url/api/tags" > /dev/null 2>&1; then
-        echo -e "\n${GREEN}Ollama already running${NC} ($url)"
-        return
+# Probe LLM server (non-blocking; do not start or wait on it).
+# The LLM server is expected to be already running by the user.
+ensure_llm_server() {
+    local url="${LLM_BASE_URL:-http://localhost:7999}"
+    echo -e "  ${YELLOW}LLM server:${NC} $url"
+    if curl -s -f "$url/health" > /dev/null 2>&1; then
+        echo -e "  ${GREEN}LLM server is running${NC} ($url/health)"
+    else
+        echo -e "  ${YELLOW}LLM server not reachable at${NC} $url/health ${YELLOW}(chat/RAG will fail)${NC}"
     fi
-    if ! command -v ollama &> /dev/null; then
-        echo -e "\n${YELLOW}Ollama not installed or not in PATH; agent_service chat/RAG may fail.${NC}"
-        echo -e "  Install: https://ollama.com or run \`ollama serve\` in another terminal."
-        return
-    fi
-    echo -e "\n${GREEN}Starting Ollama...${NC}"
-    echo -e "  URL: $url"
-    ollama serve &
-    OLLAMA_PID=$!
-    echo -e "  PID: $OLLAMA_PID"
-    echo -e "  ${YELLOW}Waiting for Ollama to start...${NC}"
-    for i in {1..30}; do
-        if curl -s -f "$url/api/tags" > /dev/null 2>&1; then
-            echo -e "  ${GREEN}Ollama is ready!${NC}"
-            return
-        fi
-        sleep 1
-    done
-    echo -e "  ${YELLOW}Ollama may still be starting; continuing.${NC}"
 }
 
-# Start agent_service only if not already running (Ollama-backed chat, RAG, extract, tag)
+# Start agent_service only if not already running (LLM server-backed chat, RAG, extract, tag)
 ensure_agent_service() {
     if curl -s http://localhost:8100/health > /dev/null 2>&1; then
         echo -e "\n${GREEN}Agent service already running${NC} (http://localhost:8100)"
@@ -128,18 +109,18 @@ ensure_agent_service() {
 
 # Main execution
 check_requirements
-ensure_ollama
+ensure_llm_server
 ensure_agent_service
 
-
+# Do not block on the LLM server: it is assumed to be already running.
 echo -e "\n${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${GREEN}Development environment is running!${NC}"
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e ""
 echo -e "  ${YELLOW}Agent Service:${NC}  http://localhost:8100 (backend proxies chat/RAG to it)"
-echo -e "  ${YELLOW}Ollama:${NC}         ${OLLAMA_BASE_URL:-http://127.0.0.1:11434} (chat + embeddings; started by script if not running)"
+echo -e "  ${YELLOW}LLM server:${NC}     ${LLM_BASE_URL:-http://localhost:7999} (must be running in another terminal)"
 echo -e ""
-echo -e "  Press ${RED}Ctrl+C${NC} to stop all services"
+echo -e "  Press ${RED}Ctrl+C${NC} to stop services we started"
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 
 # Wait for processes

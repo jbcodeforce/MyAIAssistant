@@ -1,4 +1,4 @@
-# AGENTS.md
+# Instruction for Claude Code
 
 Guidance for AI coding assistants working in this repository. This is the single source of truth; it follows the [AGENTS.md](https://agents.md) convention and is read natively by Pi (`pi.dev`). Claude Code reads it via a sibling `CLAUDE.md` symlink. Module-specific guidance lives in nested `AGENTS.md` files (see [Module-specific instructions](#module-specific-instructions)); the assistant loads the closest one to the files being edited.
 

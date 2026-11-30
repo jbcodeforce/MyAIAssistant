@@ -123,6 +123,35 @@ async def test_update_organization(client: AsyncClient):
 
 
 @pytest.mark.asyncio
+async def test_update_organization_persists_next_step_todo_id(client: AsyncClient):
+    # A next step linked to a todo must round-trip its todo_id through PUT and GET.
+    create_response = await client.post(
+        "/api/organizations/",
+        json={"name": "Steps Org"},
+    )
+    organization_id = create_response.json()["id"]
+
+    update_response = await client.put(
+        f"/api/organizations/{organization_id}",
+        json={
+            "next_steps": [
+                {"what": "Draft SOW", "who": "Alice", "todo_id": 42},
+                {"what": "Kickoff", "who": "Bob"},
+            ]
+        },
+    )
+    assert update_response.status_code == 200
+    updated = update_response.json()
+    assert updated["next_steps"][0]["todo_id"] == 42
+    assert updated["next_steps"][1]["todo_id"] is None
+
+    # And it persists on a fresh fetch (not just echoed back by the update).
+    get_response = await client.get(f"/api/organizations/{organization_id}")
+    assert get_response.status_code == 200
+    assert get_response.json()["next_steps"][0]["todo_id"] == 42
+
+
+@pytest.mark.asyncio
 async def test_update_organization_partial(client: AsyncClient):
     # Create an organization with all fields
     create_response = await client.post(
